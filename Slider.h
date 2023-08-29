@@ -3,15 +3,13 @@
 
 #include <QSlider>
 
-#include "ComboBox.h"
-
-class ComboBox;
+#include "Device.h"
 
 class Slider : public QSlider {
   Q_OBJECT
 
 public:
-  Slider(ComboBox *combo, int min, int max, int step, QWidget *parent = nullptr);
+  Slider(Device *device, int min, int max, int step, QWidget *parent = nullptr);
   ~Slider() override = default;
 
   Device *device;

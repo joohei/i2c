@@ -7,8 +7,7 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
 set(SOURCE_FILES main.cpp Device.cpp Device.h Slider.cpp Slider.h
-        ComboBox.cpp
-        ComboBox.h)
+)
 
 find_package(Qt5 COMPONENTS Widgets REQUIRED)
 

@@ -24,8 +24,6 @@ public:
   int Get(uint8_t code);
   void Set(uint8_t code, int value);
 
-  std::string path;
-
 private:
   int fd;
   uint16_t address;

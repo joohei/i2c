@@ -1,9 +1,8 @@
 #include "Slider.h"
 
-Slider::Slider(ComboBox *combo, int min, int max, int step, QWidget *parent)
-    : QSlider(Qt::Horizontal, parent)
+Slider::Slider(Device *device, int min, int max, int step, QWidget *parent)
+    : QSlider(Qt::Horizontal, parent), device(device)
 {
-  device = combo->devices[0];
   setRange(min, max);
   setSingleStep(step);
   setValue(device->Get(0x10));

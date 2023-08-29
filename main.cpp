@@ -2,7 +2,7 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
-#include "ComboBox.h"
+#include "Slider.h"
 
 int main(int argc, char *argv[])
 {
@@ -11,10 +11,10 @@ int main(int argc, char *argv[])
   QWidget window;
   QVBoxLayout layout(&window);
 
-  auto *combo = new ComboBox(&window);
+  Device device("/dev/i2c-7", 0x37);
+  auto *slider = new Slider(&device, 0, 100, 1);
 
-  layout.addWidget(combo);
-  layout.addWidget(combo->slider);
+  layout.addWidget(slider);
 
   window.show();
 

@@ -1,14 +1,13 @@
 #include "Device.h"
 
-Device::Device(const char *path, uint16_t address)
-    : path(path), address(address)
+Device::Device(const char *path, uint16_t address) : address(address)
 {
   fd = open(path, O_RDWR);
   if (fd == -1) {
     throw std::runtime_error(std::strerror(errno));
   }
 
-  if (ioctl(fd, I2C_SLAVE, this->address) == -1) {
+  if (ioctl(fd, I2C_SLAVE, address) == -1) {
     throw std::runtime_error(std::strerror(errno));
   }
 }
@@ -71,7 +70,7 @@ void Device::GetVCP(uint8_t *response, size_t size) const
 
 uint8_t Device::CalculateChecksum(const uint8_t *buf, size_t size) const
 {
-  uint8_t checksum = (address << 1);
+  uint8_t checksum = address << 1;
   for (size_t i = 0; i < size; i++) {
     checksum ^= buf[i];
   }
