@@ -6,8 +6,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-set(SOURCE_FILES main.cpp Device.cpp Device.h Slider.cpp Slider.h
-)
+set(SOURCE_FILES main.cpp Device.cpp Device.h Slider.cpp Slider.h)
 
 find_package(Qt5 COMPONENTS Widgets REQUIRED)
 

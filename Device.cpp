@@ -1,35 +1,43 @@
 #include "Device.h"
 
-Device::Device(const char *path, uint16_t address) : address(address)
+Device::Device(uint16_t index) : index(index)
 {
-  fd = open(path, O_RDWR);
-  if (fd == -1) {
-    throw std::runtime_error(std::strerror(errno));
-  }
-
-  if (ioctl(fd, I2C_SLAVE, address) == -1) {
-    throw std::runtime_error(std::strerror(errno));
-  }
+  GetMonitorHandle();
 }
 
 Device::~Device()
 {
-  close(fd);
+  CloseHandle(hMonitor);
 }
 
-int Device::Get(uint8_t code)
+void Device::GetMonitorHandle()
+{
+  DISPLAY_DEVICE dd;
+  dd.cb = sizeof(dd);
+
+  if (!EnumDisplayDevices(nullptr, index, &dd, 0)) {
+    throw std::runtime_error("Failed to enumerate display devices.");
+  }
+
+  hMonitor = CreateFile(dd.DeviceID, GENERIC_READ | GENERIC_WRITE, 0, nullptr,
+                        OPEN_EXISTING, 0, nullptr);
+
+  if (hMonitor == INVALID_HANDLE_VALUE) {
+    throw std::runtime_error("Failed to open the monitor device.");
+  }
+}
+
+int Device::Get(uint8_t reg)
 {
   uint8_t buf[5];
   buf[0] = VCP_COMMAND;
   buf[1] = VCP_READ;
   buf[2] = 0x01;
-  buf[3] = code;
+  buf[3] = reg;
   buf[4] = CalculateChecksum(buf, 4);
   SetVCP(buf, 5);
 
-  /* Interval: The host should wait at least 40ms in order to enable
-   * the decoding and preparation of the reply message by the display */
-  usleep(40000);
+  Sleep(40);
 
   uint8_t response[12];
   GetVCP(response, 12);
@@ -49,30 +57,30 @@ void Device::Set(uint8_t reg, int value)
   buf[6] = CalculateChecksum(buf, 6);
   SetVCP(buf, 7);
 
-  /* Interval : The host should wait at least 50ms
-   * to ensure next message is received by the display. */
-  usleep(50000);
+  Sleep(50);
 }
 
 void Device::SetVCP(const uint8_t *buf, size_t size) const
 {
-  if (write(fd, buf, size) != size) {
-    throw std::runtime_error(std::strerror(errno));
+  if (!DeviceIoControl(hMonitor, 0x2a, &buf, size, nullptr, 0, nullptr,
+                       nullptr)) {
+    throw std::runtime_error("Failed to set VCP.");
   }
 }
 
 void Device::GetVCP(uint8_t *response, size_t size) const
 {
-  if (read(fd, response, size) != size) {
-    throw std::runtime_error(std::strerror(errno));
+  if (!DeviceIoControl(hMonitor, 0x2b, nullptr, 0, response, size, nullptr,
+                       nullptr)) {
+    throw std::runtime_error("Failed to get VCP.");
   }
 }
 
 uint8_t Device::CalculateChecksum(const uint8_t *buf, size_t size) const
 {
-  uint8_t checksum = address << 1;
+  uint8_t checksum = 0;
   for (size_t i = 0; i < size; i++) {
-    checksum ^= buf[i];
+    checksum += buf[i];
   }
   return checksum;
 }

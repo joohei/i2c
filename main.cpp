@@ -4,14 +4,14 @@
 
 #include "Slider.h"
 
-int main(int argc, char *argv[])
+int main(int args, char* argsv[])
 {
-  QApplication app(argc, argv);
+  QApplication app(args, argsv);
 
   QWidget window;
   QVBoxLayout layout(&window);
 
-  Device device("/dev/i2c-7", 0x37);
+  Device device(0);
   auto *slider = new Slider(&device, 0, 100, 1);
 
   layout.addWidget(slider);
